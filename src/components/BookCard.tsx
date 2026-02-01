@@ -1,17 +1,16 @@
-
 import React from 'react';
-import { type Book, Page } from '../../types';
+import { Link } from 'react-router-dom';
+import { type Book } from '../../types';
 
 interface BookCardProps {
   book: Book;
-  onNavigate: (page: Page, id: string) => void;
   onAddToCart: (book: Book) => void;
 }
 
-const BookCard: React.FC<BookCardProps> = ({ book, onNavigate, onAddToCart }) => {
+const BookCard: React.FC<BookCardProps> = ({ book, onAddToCart }) => {
   return (
     <div className="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 overflow-hidden flex flex-col">
-      <div className="relative aspect-[2/3] overflow-hidden cursor-pointer" onClick={() => onNavigate(Page.PRODUCT_DETAIL, book.id)}>
+      <Link to={`/books/${book.id}`} className="relative aspect-[2/3] overflow-hidden cursor-pointer block">
         <img
           src={book.image}
           alt={book.title}
@@ -27,17 +26,16 @@ const BookCard: React.FC<BookCardProps> = ({ book, onNavigate, onAddToCart }) =>
             NEW
           </span>
         )}
-      </div>
+      </Link>
 
       <div className="p-4 flex-grow flex flex-col">
         <div className="flex-grow">
           <p className="text-xs text-indigo-600 font-semibold mb-1 uppercase tracking-wider">{book.category}</p>
-          <h3
-            className="font-bold text-gray-800 line-clamp-2 mb-1 hover:text-indigo-600 cursor-pointer"
-            onClick={() => onNavigate(Page.PRODUCT_DETAIL, book.id)}
-          >
-            {book.title}
-          </h3>
+          <Link to={`/books/${book.id}`}>
+            <h3 className="font-bold text-gray-800 line-clamp-2 mb-1 hover:text-indigo-600 cursor-pointer">
+              {book.title}
+            </h3>
+          </Link>
           <p className="text-sm text-gray-500 mb-2">{book.author}</p>
         </div>
 

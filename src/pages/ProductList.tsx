@@ -1,30 +1,26 @@
-
 import React, { useState, useMemo } from 'react';
-import { Page,type Book } from '../../types';
+import { useShop } from '../context/ShopContext';
 import { BOOKS, CATEGORIES } from '../../mockData';
 import BookCard from '../components/BookCard';
 
-interface ProductListProps {
-  onNavigate: (page: Page, id?: string) => void;
-  onAddToCart: (book: Book) => void;
-}
-
-const ProductList: React.FC<ProductListProps> = ({ onNavigate, onAddToCart }) => {
+const ProductList: React.FC = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [sort, setSort] = useState('Newest');
+  // Initialize sort with Vietnamese value 'Mới nhất' to match the options below
+  const [sort, setSort] = useState('Mới nhất');
+  const { addToCart } = useShop();
 
   const filteredBooks = useMemo(() => {
     return BOOKS.filter(book => {
-      const matchSearch = book.title.toLowerCase().includes(search.toLowerCase()) || 
-                          book.author.toLowerCase().includes(search.toLowerCase());
+      const matchSearch = book.title.toLowerCase().includes(search.toLowerCase()) ||
+        book.author.toLowerCase().includes(search.toLowerCase());
       const matchCategory = category === 'All' || book.category === category;
       return matchSearch && matchCategory;
     }).sort((a, b) => {
-      if (sort === 'Price Low-High') return a.price - b.price;
-      if (sort === 'Price High-Low') return b.price - a.price;
-      if (sort === 'Discount') return b.discount - a.discount;
-      return 0; // Default: Newest
+      if (sort === 'Giá Thấp-Cao') return a.price - b.price;
+      if (sort === 'Giá Cao-Thấp') return b.price - a.price;
+      if (sort === 'Giảm giá') return b.discount - a.discount;
+      return 0; // Default: Mới nhất
     });
   }, [search, category, sort]);
 
@@ -32,15 +28,15 @@ const ProductList: React.FC<ProductListProps> = ({ onNavigate, onAddToCart }) =>
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Our Collection</h1>
-          <p className="text-gray-500">Showing {filteredBooks.length} results</p>
+          <h1 className="text-3xl font-bold text-gray-900">Bộ Sưu Tập</h1>
+          <p className="text-gray-500">Hiển thị {filteredBooks.length} kết quả</p>
         </div>
 
         <div className="w-full md:w-96">
           <div className="relative">
-            <input 
-              type="text" 
-              placeholder="Search by title or author..." 
+            <input
+              type="text"
+              placeholder="Tìm kiếm theo tên sách hoặc tác giả..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-sm"
@@ -54,16 +50,16 @@ const ProductList: React.FC<ProductListProps> = ({ onNavigate, onAddToCart }) =>
         {/* Sidebar Filters */}
         <aside className="w-full lg:w-64 space-y-6">
           <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Categories</h3>
+            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Danh Mục</h3>
             <div className="space-y-2">
-              <button 
+              <button
                 onClick={() => setCategory('All')}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${category === 'All' ? 'bg-indigo-600 text-white font-medium' : 'text-gray-600 hover:bg-indigo-50'}`}
               >
-                All Categories
+                Tất cả danh mục
               </button>
               {CATEGORIES.map(cat => (
-                <button 
+                <button
                   key={cat}
                   onClick={() => setCategory(cat)}
                   className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${category === cat ? 'bg-indigo-600 text-white font-medium' : 'text-gray-600 hover:bg-indigo-50'}`}
@@ -75,16 +71,16 @@ const ProductList: React.FC<ProductListProps> = ({ onNavigate, onAddToCart }) =>
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Sort By</h3>
-            <select 
+            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Sắp xếp</h3>
+            <select
               value={sort}
               onChange={e => setSort(e.target.value)}
               className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option>Newest</option>
-              <option>Price Low-High</option>
-              <option>Price High-Low</option>
-              <option>Discount</option>
+              <option>Mới nhất</option>
+              <option>Giá Thấp-Cao</option>
+              <option>Giá Cao-Thấp</option>
+              <option>Giảm giá</option>
             </select>
           </div>
         </aside>
@@ -94,19 +90,19 @@ const ProductList: React.FC<ProductListProps> = ({ onNavigate, onAddToCart }) =>
           {filteredBooks.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredBooks.map(book => (
-                <BookCard key={book.id} book={book} onNavigate={onNavigate} onAddToCart={onAddToCart} />
+                <BookCard key={book.id} book={book} onAddToCart={addToCart} />
               ))}
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-12 text-center">
               <div className="text-5xl mb-4">📚</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">No books found</h3>
-              <p className="text-gray-500">Try adjusting your search or filters to find what you're looking for.</p>
-              <button 
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Không tìm thấy sách</h3>
+              <p className="text-gray-500">Hãy thử điều chỉnh tìm kiếm hoặc bộ lọc để tìm cuốn sách bạn muốn.</p>
+              <button
                 onClick={() => { setSearch(''); setCategory('All'); }}
                 className="mt-6 text-indigo-600 font-semibold hover:underline"
               >
-                Clear all filters
+                Xóa bộ lọc
               </button>
             </div>
           )}
